@@ -130,7 +130,7 @@ export const TRACKS: TrackConfig[] = [
       road: 0x34363a,
       accent: 0x7fb069,
       water: false,
-      tree: 'pine',
+      tree: 'none',
     },
     // Rotated: the grid sits mid-straight with the final corner well behind it.
     points: [

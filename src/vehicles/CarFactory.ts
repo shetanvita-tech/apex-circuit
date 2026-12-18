@@ -296,48 +296,86 @@ function buildFormula(
 ): void {
   const p = car.physics;
   const width = p.chassisHalf.x * 2;
+  const cz = p.chassisHalf.z;
 
-  // Monocoque.
-  addRounded(body, width * 0.62, 0.34, 2.7, 0.14, paint, 0, 0.04, 0.1);
-  // Nose cone.
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.45, 10), paint);
+  // ---- Monocoque / chassis tub (black) ----
+  addRounded(body, width * 0.62, 0.28, 2.4, 0.08, paint, 0, 0.02, 0.0);
+
+  // ---- Nose cone (long, sharp, black) ----
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.4, 8), paint);
   nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, 0.02, p.chassisHalf.z + 0.55);
+  nose.position.set(0, 0.04, cz + 0.55);
   nose.castShadow = true;
   body.add(nose);
-  addBox(body, 0.1, 0.02, 1.0, accent, 0, 0.21, p.chassisHalf.z + 0.35);
-  // Front wing.
-  addBox(body, 1.95, 0.05, 0.5, trim, 0, -0.18, p.chassisHalf.z + 0.55);
-  addBox(body, 0.06, 0.2, 0.5, paint, 0.96, -0.11, p.chassisHalf.z + 0.55);
-  addBox(body, 0.06, 0.2, 0.5, paint, -0.96, -0.11, p.chassisHalf.z + 0.55);
-  addBox(body, 1.9, 0.02, 0.12, accent, 0, -0.15, p.chassisHalf.z + 0.72);
-  // Side pods.
-  addRounded(body, 0.34, 0.26, 1.0, 0.1, paint, width * 0.72, 0.02, -0.5);
-  addRounded(body, 0.34, 0.26, 1.0, 0.1, paint, -width * 0.72, 0.02, -0.5);
-  addBox(body, 0.05, 0.04, 0.7, accent, width * 0.72, 0.17, -0.5);
-  addBox(body, 0.05, 0.04, 0.7, accent, -width * 0.72, 0.17, -0.5);
-  // Cockpit + halo.
-  addRounded(body, width * 0.46, 0.16, 0.72, 0.08, glass, 0, 0.26, 0.05);
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 6, 12, Math.PI), trim);
+  // Nose splitter stripe (gold)
+  addBox(body, 0.14, 0.02, 1.2, accent, 0, 0.22, cz + 0.35);
+
+  // ---- Front wing (gold planes, black endplates) ----
+  // Main plane — gold
+  addBox(body, 2.0, 0.04, 0.5, accent, 0, -0.2, cz + 0.55);
+  // Upper flap — black
+  addBox(body, 1.75, 0.03, 0.42, paint, 0, -0.16, cz + 0.72);
+  // Endplates — black
+  addBox(body, 0.05, 0.16, 0.48, paint, 1.04, -0.1, cz + 0.55);
+  addBox(body, 0.05, 0.16, 0.48, paint, -1.04, -0.1, cz + 0.55);
+  // Lower strakes — gold
+  addBox(body, 1.9, 0.02, 0.1, accent, 0, -0.25, cz + 0.82);
+
+  // ---- Side pods (black) with gold radiator intakes ----
+  addRounded(body, 0.36, 0.26, 1.0, 0.08, paint, width * 0.76, 0.0, -0.45);
+  addRounded(body, 0.36, 0.26, 1.0, 0.08, paint, -width * 0.76, 0.0, -0.45);
+  // Radiator intakes — gold
+  addBox(body, 0.24, 0.12, 0.45, accent, width * 0.82, 0.1, -0.3);
+  addBox(body, 0.24, 0.12, 0.45, accent, -width * 0.82, 0.1, -0.3);
+  // Sidepod strakes — gold
+  addBox(body, 0.04, 0.04, 0.6, accent, width * 0.78, 0.17, -0.45);
+  addBox(body, 0.04, 0.04, 0.6, accent, -width * 0.78, 0.17, -0.45);
+
+  // ---- Cockpit + seat + halo (black/trim) ----
+  // Seat insert — trim (dark)
+  addRounded(body, width * 0.38, 0.12, 0.5, 0.06, trim, 0, 0.16, 0.1);
+  // Small windscreen — glass
+  addBox(body, width * 0.42, 0.05, 0.1, glass, 0, 0.28, 0.42);
+  // Halo — trim
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 6, 12, Math.PI), trim);
   halo.rotation.x = Math.PI / 2;
   halo.rotation.z = Math.PI;
-  halo.position.set(0, 0.44, 0.12);
+  halo.position.set(0, 0.46, 0.22);
   halo.castShadow = true;
   body.add(halo);
-  addBox(body, 0.06, 0.22, 0.06, trim, 0, 0.35, p.chassisHalf.z - 0.55);
-  // Engine cover.
-  addRounded(body, width * 0.46, 0.32, 1.0, 0.12, paint, 0, 0.12, -1.15);
-  // Rear wing.
-  addBox(body, 1.62, 0.05, 0.42, trim, 0, 0.52, -p.chassisHalf.z + 0.12);
-  addBox(body, 0.05, 0.38, 0.46, paint, 0.82, 0.34, -p.chassisHalf.z + 0.12);
-  addBox(body, 0.05, 0.38, 0.46, paint, -0.82, 0.34, -p.chassisHalf.z + 0.12);
-  addBox(body, 1.58, 0.02, 0.4, accent, 0, 0.55, -p.chassisHalf.z + 0.12);
-  addBox(body, 0.05, 0.34, 0.06, trim, 0.16, 0.34, -p.chassisHalf.z + 0.26);
-  addBox(body, 0.05, 0.34, 0.06, trim, -0.16, 0.34, -p.chassisHalf.z + 0.26);
-  // Lights + rain light.
-  addBox(body, 0.16, 0.07, 0.06, light, 0.24, 0.02, p.chassisHalf.z - 0.15);
-  addBox(body, 0.16, 0.07, 0.06, light, -0.24, 0.02, p.chassisHalf.z - 0.15);
-  addBox(body, 0.18, 0.1, 0.05, brake, 0, 0.16, -p.chassisHalf.z + 0.32);
+  // Halo mounts — trim
+  addBox(body, 0.04, 0.14, 0.05, trim, width * 0.3, 0.26, 0.14);
+  addBox(body, 0.04, 0.14, 0.05, trim, -width * 0.3, 0.26, 0.14);
+  // Roll hoop behind cockpit — trim
+  addBox(body, 0.06, 0.26, 0.08, trim, 0, 0.4, cz - 0.45);
+
+  // ---- Engine cover / airbox (black) ----
+  addRounded(body, width * 0.48, 0.32, 1.1, 0.12, paint, 0, 0.16, -1.05);
+  // Engine air intake — gold
+  addBox(body, 0.28, 0.05, 0.45, accent, 0, 0.46, -0.75);
+
+  // ---- Rear wing (gold planes, black endplates) ----
+  // Main plane — gold
+  addBox(body, 1.8, 0.05, 0.45, accent, 0, 0.52, -cz + 0.1);
+  // Upper flap — black
+  addBox(body, 1.6, 0.04, 0.38, paint, 0, 0.57, -cz + 0.28);
+  // Endplates — black
+  addBox(body, 0.05, 0.42, 0.5, paint, 0.92, 0.52, -cz + 0.15);
+  addBox(body, 0.05, 0.42, 0.5, paint, -0.92, 0.52, -cz + 0.15);
+  // Endplate supports — trim
+  addBox(body, 0.04, 0.28, 0.08, trim, 0.89, 0.66, -cz + 0.1);
+  addBox(body, 0.04, 0.28, 0.08, trim, -0.89, 0.66, -cz + 0.1);
+  // Lower wing element — gold
+  addBox(body, 1.7, 0.02, 0.36, accent, 0, 0.49, -cz + 0.42);
+
+  // ---- Rear diffuser (gold) ----
+  addBox(body, 1.4, 0.05, 0.6, accent, 0, -0.12, -cz + 0.5);
+  addBox(body, 1.3, 0.03, 0.5, paint, 0, -0.15, -cz + 0.65);
+
+  // ---- Lights + rain light ----
+  addBox(body, 0.14, 0.06, 0.05, light, 0.22, 0.015, cz - 0.12);
+  addBox(body, 0.14, 0.06, 0.05, light, -0.22, 0.015, cz - 0.12);
+  addBox(body, 0.16, 0.08, 0.04, brake, 0, 0.14, -cz + 0.3);
 }
 
 export function createCarVisual(

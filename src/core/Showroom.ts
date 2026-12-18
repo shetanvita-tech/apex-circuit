@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createCarVisual, type CarVisual } from '../vehicles/CarFactory';
 import { getCarById, rideHeight } from '../vehicles/CarConfig';
 import type { GraphicsSettings } from '../config/GameConfig';
+import { loadGLB, fitModelToChassis, disposeObject3D } from '../rendering/ModelLoader';
 
 const PLATFORM_TOP = 0.07;
 
@@ -25,6 +26,7 @@ export class Showroom {
   private turntable = new THREE.Group();
   private carVisual: CarVisual | null = null;
   private carId = '';
+  private modelGeneration = 0;
   private elapsed = 0;
   private dust: THREE.Points | null = null;
   private settings: GraphicsSettings;
@@ -203,6 +205,28 @@ export class Showroom {
     });
     this.turntable.add(visual.root);
     this.carVisual = visual;
+
+    // Optional GLB body swap for the showroom preview.
+    if (car.modelUrl) {
+      const generation = ++this.modelGeneration;
+      loadGLB(car.modelUrl).then((model) => {
+        if (generation !== this.modelGeneration || !this.carVisual) {
+          disposeObject3D(model);
+          return;
+        }
+        const p = car.physics;
+        fitModelToChassis(model, {
+          width: p.chassisHalf.x * 2,
+          height: p.chassisHalf.y * 2,
+          length: p.chassisHalf.z * 2,
+          yOffset: -rideHeight(car),
+          yaw: car.modelYaw ?? 0,
+        });
+        for (const child of [...visual.bodyGroup.children]) disposeObject3D(child);
+        visual.bodyGroup.add(model);
+        for (const wheel of visual.wheels) wheel.pivot.visible = false;
+      });
+    }
   }
 
   private disposeCar(): void {

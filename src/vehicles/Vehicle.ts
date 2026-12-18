@@ -170,10 +170,16 @@ export class Vehicle {
           width: p.chassisHalf.x * 2,
           height: p.chassisHalf.y * 2,
           length: p.chassisHalf.z * 2,
-          yOffset: -p.chassisHalf.y,
+          // GLB includes its own wheels, so put its tyre contact patch at the
+          // body origin minus ride height (matches the procedural wheels).
+          yOffset: -rideHeight(this.car),
+          yaw: this.car.modelYaw ?? 0,
         });
         for (const child of [...this.visual.bodyGroup.children]) disposeObject3D(child);
         this.visual.bodyGroup.add(model);
+        // Hide the procedural wheels so they don't overlap with any wheels
+        // baked into the GLB model.
+        for (const wheel of this.visual.wheels) wheel.pivot.visible = false;
       })
       .catch((error: unknown) => {
         console.warn('[apex] GLB body failed to load; using procedural mesh.', error);
@@ -458,7 +464,9 @@ export class Vehicle {
       const wheel = this.visual.wheels[i];
       const suspensionLength = this.controller.wheelSuspensionLength(i) ?? p.suspensionRest;
       wheel.pivot.position.set(wheel.x, p.connectionY - suspensionLength, wheel.z);
-      wheel.pivot.rotation.y = wheel.front ? this.steerAngle : 0;
+      // Mirror the physics steering sign (STEER_SIGN) so the wheel models
+      // turn the same way the car steers: A = left, D = right.
+      wheel.pivot.rotation.y = wheel.front ? -this.steerAngle : 0;
       const spin = this.controller.wheelRotation(i) ?? 0;
       wheel.spinner.rotation.x = spin;
     }

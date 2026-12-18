@@ -225,6 +225,13 @@ export class RaceManager {
     if (!this.started) {
       this.preTime += dt;
       this.updateCountdown();
+      // During countdown, zero all vehicle velocities so cars don't move,
+      // and skip AI controller so opponents don't creep forward.
+      for (const racer of this.racers) {
+        racer.vehicle.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        racer.vehicle.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      }
+      return;
     } else {
       this.raceTime += dt;
       if (this.countdownText && this.raceTime > 0.9) this.countdownText = '';
@@ -238,16 +245,10 @@ export class RaceManager {
       }
     }
 
-    const playerControls = this.started
-      ? this.input.controls
-      : { throttle: 0, brake: 1, steer: 0, handbrake: false };
+    const playerControls = this.input.controls;
 
     for (const racer of this.racers) {
       const vehicle = racer.vehicle;
-      if (!this.started) {
-        vehicle.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
-        vehicle.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      }
 
       if (racer.isPlayer) {
         if (this.player.state.finished) {

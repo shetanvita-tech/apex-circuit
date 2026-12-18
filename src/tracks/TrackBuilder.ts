@@ -340,28 +340,49 @@ function addScenery(
     foliage.receiveShadow = true;
 
     const dummy = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
+    const halfWidth = config.width / 2;
+    // Keep every tree well clear of the tarmac: at least 18 m past the road edge,
+    // and never within clearance of any centreline sample. Hairpins loop the
+    // track back close to itself, so "outside" one section can be "on" another.
+    const minClearanceSq = (halfWidth + 18) * (halfWidth + 18);
+    const target = Math.min(settings.treeCount, count);
+    let placed = 0;
+    const maxAttempts = target * 10 + 60;
+    for (let attempt = 0; attempt < maxAttempts && placed < target; attempt++) {
       const t = rand();
       const sampleIndex = Math.floor(t * samples.length) % samples.length;
       const sample = samples[sampleIndex];
       const side = rand() < 0.5 ? -1 : 1;
-      const offset = config.width / 2 + 7 + rand() * 34;
+      const offset = halfWidth + 18 + rand() * 40;
       const pos = sample.position
         .clone()
         .addScaledVector(sample.right, side * offset);
       pos.y += -0.1;
+
+      let tooClose = false;
+      for (const s of samples) {
+        const dx = pos.x - s.position.x;
+        const dz = pos.z - s.position.z;
+        if (dx * dx + dz * dz < minClearanceSq) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (tooClose) continue;
+
       const scale = 0.75 + rand() * 0.75;
       dummy.position.copy(pos);
       dummy.rotation.set(0, rand() * Math.PI * 2, 0);
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
-      trunks.setMatrixAt(i, dummy.matrix);
-      foliage.setMatrixAt(i, dummy.matrix);
+      trunks.setMatrixAt(placed, dummy.matrix);
+      foliage.setMatrixAt(placed, dummy.matrix);
+      placed += 1;
     }
     trunks.instanceMatrix.needsUpdate = true;
     foliage.instanceMatrix.needsUpdate = true;
-    trunks.count = Math.min(settings.treeCount, count);
-    foliage.count = Math.min(settings.treeCount, count);
+    trunks.count = placed;
+    foliage.count = placed;
     trunks.name = 'trees-trunks';
     foliage.name = 'trees-foliage';
     group.add(trunks, foliage);
@@ -665,8 +686,11 @@ export function buildTrack(
     fixedBody,
   );
 
-  // ---- Surrounding terrain ribbon ----
-  const terrain = buildRibbon(samples, 110, -0.18, length, 12);
+  // Surrounding terrain ribbon (sand/verge). Renders the sandy/ground
+  // colour around the circuit and now has a physics trimesh collider so
+  // cars that run wide don't fall through the floor. Kept narrow so cars
+  // don't get stuck in a wide sand field — just a modest verge beside the track.
+  const terrain = buildRibbon(samples, config.width + 6, -0.18, length, 12);
   const terrainMaterial = new THREE.MeshStandardMaterial({
     color: theme.verge,
     roughness: 0.98,
@@ -676,6 +700,17 @@ export function buildTrack(
   terrainMesh.receiveShadow = true;
   terrainMesh.name = 'terrain';
   group.add(terrainMesh);
+
+  // Physics collider for the sand/verge surface. The road ribbon sits ~0.18 m
+  // above this terrain, so wheel rays hitting tarmac take precedence; only
+  // cars that run wide make contact with the sand collider, providing grip
+  // loss instead of freefall.
+  physics.world.createCollider(
+    RAPIER.ColliderDesc.trimesh(terrain.positions, terrain.indices)
+      .setFriction(0.55)
+      .setCollisionGroups(worldGroup),
+    fixedBody,
+  );
 
   // Wide base plane far below, mostly hidden by fog.
   const groundMesh = new THREE.Mesh(

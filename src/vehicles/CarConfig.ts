@@ -55,6 +55,11 @@ export interface CarConfig {
    * suspension and physics still come from the shared vehicle controller.
    */
   modelUrl?: string;
+  /**
+   * Extra yaw (radians) applied to the GLB before fitting so its nose points
+   * along +Z. Use Math.PI / 2 or -Math.PI / 2 for models authored sideways.
+   */
+  modelYaw?: number;
   stats: {
     topSpeed: number;
     acceleration: number;
@@ -89,6 +94,7 @@ export const CARS: CarConfig[] = [
     paint: 0xb99a4a,
     accent: 0x1b1d22,
     interior: 0x14161a,
+    modelUrl: '/models/Camaro.glb',
     stats: { topSpeed: 62, acceleration: 58, handling: 66, braking: 64 },
     gearCount: 6,
     idleRpm: 950,
@@ -127,6 +133,7 @@ export const CARS: CarConfig[] = [
     paint: 0xa61e2a,
     accent: 0x0e0f12,
     interior: 0x101216,
+    modelUrl: '/models/MUSCLE_CAR.glb',
     stats: { topSpeed: 88, acceleration: 82, handling: 74, braking: 76 },
     gearCount: 7,
     idleRpm: 1000,
@@ -165,6 +172,7 @@ export const CARS: CarConfig[] = [
     paint: 0xe7e4dc,
     accent: 0x1f4f9c,
     interior: 0x12141a,
+    modelUrl: '/models/pickup_001_GLB.glb',
     stats: { topSpeed: 76, acceleration: 70, handling: 92, braking: 92 },
     gearCount: 6,
     idleRpm: 1100,
@@ -194,7 +202,7 @@ export const CARS: CarConfig[] = [
   },
   {
     id: 'falcon-f1',
-    name: 'Falcon F1',
+    name: 'BZR 5',
     category: 'Formula',
     tagline: 'Open-wheel, no compromises',
     description:
@@ -203,6 +211,9 @@ export const CARS: CarConfig[] = [
     paint: 0x171a20,
     accent: 0xd8b25a,
     interior: 0x0b0c0f,
+    modelUrl: '/models/fsae_car.glb',
+    // The FSAE GLB is authored length-along-X; rotate it so its nose points +Z.
+    modelYaw: Math.PI / 2,
     stats: { topSpeed: 95, acceleration: 94, handling: 88, braking: 92 },
     gearCount: 8,
     idleRpm: 1400,
